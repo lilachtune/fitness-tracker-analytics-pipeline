@@ -75,7 +75,7 @@ def wait_for_db():
             print("✓ База данных доступна!")
             return True
         except pymysql.Error as e:
-            print(f"⏳ Попытка {attempt + 1}/{max_retries}: БД недоступна ({e})")
+            print(f" Попытка {attempt + 1}/{max_retries}: БД недоступна ({e})")
             time.sleep(retry_interval)
     
     raise Exception("Не удалось подключиться к базе данных")
@@ -158,14 +158,14 @@ def insert_activity(connection, data: Dict):
 
 def main():
     """Основной цикл генерации данных"""
-    print("🏃 Запуск генератора данных фитнес-трекера...")
+    print("Запуск генератора данных фитнес-трекера...")
     
     # Ожидание готовности БД
     wait_for_db()
     
     # Подключение к БД
     connection = pymysql.connect(**DB_CONFIG)
-    print("✓ Подключение к БД установлено")
+    print("Подключение к БД установлено")
     
     try:
         # Получение списка пользователей
@@ -176,7 +176,7 @@ def main():
             raise Exception("В базе нет пользователей!")
         
         record_count = 0
-        print("\n📊 Начинаю генерацию данных (интервал: 1 секунда)...\n")
+        print("\n Начинаю генерацию данных (интервал: 1 секунда)...\n")
         
         while True:
             # Случайный выбор пользователя
@@ -192,7 +192,7 @@ def main():
             
             # Логирование каждые 10 записей
             if record_count % 10 == 0:
-                print(f"✓ Сгенерировано записей: {record_count}")
+                print(f"Сгенерировано записей: {record_count}")
                 print(f"  Последняя: Пользователь {user_id}, {activity_data['activity_type']}, "
                       f"{activity_data['duration_minutes']} мин, "
                       f"{activity_data['calories_burned']} ккал")
@@ -201,14 +201,14 @@ def main():
             time.sleep(1)
             
     except KeyboardInterrupt:
-        print("\n\n⏹ Остановка генератора...")
+        print("\n\n Остановка генератора...")
     except Exception as e:
-        print(f"\n❌ Ошибка: {e}")
+        print(f"\n Ошибка: {e}")
         raise
     finally:
         connection.close()
-        print(f"✓ Всего сгенерировано записей: {record_count}")
-        print("✓ Соединение с БД закрыто")
+        print(f" Всего сгенерировано записей: {record_count}")
+        print(" Соединение с БД закрыто")
 
 
 if __name__ == '__main__':
