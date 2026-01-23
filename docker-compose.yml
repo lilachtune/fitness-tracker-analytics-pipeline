@@ -1,0 +1,146 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: fitness_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: fitness_tracker
+      #MYSQL_USER: fitness_user
+      #MYSQL_PASSWORD: fitness_pass
+      MYSQL_DEFAULT_AUTHENTICATION_PLUGIN: mysql_native_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - analytics_net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-prootpassword",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  generator:
+    build:
+      context: ./generator
+      dockerfile: Dockerfile
+    container_name: fitness_generator
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: fitness_tracker
+      DB_USER: fitness_user
+      DB_PASSWORD: fitness_pass
+    networks:
+      - analytics_net
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: fitness_redis
+    networks:
+      - analytics_net
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:14-alpine
+    container_name: fitness_postgres_redash
+    environment:
+      POSTGRES_USER: redash
+      POSTGRES_PASSWORD: redash
+      POSTGRES_DB: redash
+    networks:
+      - analytics_net
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U redash"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redash_server:
+    image: redash/redash:latest
+    container_name: fitness_redash_server
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    environment:
+      REDASH_WEB_WORKERS: 4
+      REDASH_SECRET_KEY: "redash-secret-key-change-in-production"
+      REDASH_DATABASE_URL: "postgresql://redash:redash@postgres/redash"
+      REDASH_REDIS_URL: "redis://redis:6379/0"
+      REDASH_COOKIE_SECRET: "redash-cookie-secret"
+      PYTHONUNBUFFERED: 0
+    networks:
+      - analytics_net
+    command: server
+    restart: unless-stopped
+
+  redash_scheduler:
+    image: redash/redash:latest
+    container_name: fitness_redash_scheduler
+    depends_on:
+      - redash_server
+    environment:
+      REDASH_WEB_WORKERS: 1
+      REDASH_SECRET_KEY: "redash-secret-key-change-in-production"
+      REDASH_DATABASE_URL: "postgresql://redash:redash@postgres/redash"
+      REDASH_REDIS_URL: "redis://redis:6379/0"
+      QUEUES: "celery"
+      WORKERS_COUNT: 1
+    networks:
+      - analytics_net
+    command: scheduler
+  #
+  redash_worker:
+    image: redash/redash:latest
+    container_name: fitness_redash_worker
+    depends_on:
+      - redash_server
+    environment:
+      REDASH_SECRET_KEY: "redash-secret-key-change-in-production"
+      REDASH_DATABASE_URL: "postgresql://redash:redash@postgres/redash"
+      REDASH_REDIS_URL: "redis://redis:6379/0"
+      QUEUES: "queries,scheduled_queries,celery"
+      WORKERS_COUNT: 2
+    networks:
+      - analytics_net
+    command: worker
+
+volumes:
+  mysql_data:
+  postgres_data:
+  redis_data:
+
+networks:
+  analytics_net:
+    driver: bridge
