@@ -7,8 +7,6 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: fitness_tracker
-      #MYSQL_USER: fitness_user
-      #MYSQL_PASSWORD: fitness_pass
       MYSQL_DEFAULT_AUTHENTICATION_PLUGIN: mysql_native_password
     ports:
       - "3307:3306"
@@ -32,24 +30,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
-  generator:
-    build:
-      context: ./generator
-      dockerfile: Dockerfile
-    container_name: fitness_generator
-    depends_on:
-      mysql:
-        condition: service_healthy
-    environment:
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_NAME: fitness_tracker
-      DB_USER: fitness_user
-      DB_PASSWORD: fitness_pass
-    networks:
-      - analytics_net
-    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
@@ -81,6 +61,34 @@ services:
       timeout: 5s
       retries: 5
 
+  # Инициализация БД Redash (запускается один раз)
+  redash_init:
+    image: redash/redash:latest
+    container_name: fitness_redash_init
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      REDASH_DATABASE_URL: "postgresql://redash:redash@postgres/redash"
+      REDASH_REDIS_URL: "redis://redis:6379/0"
+    networks:
+      - analytics_net
+    command: >
+      bash -c "
+        echo 'Проверка необходимости инициализации БД Redash...';
+        if python manage.py database check_if_needed; then
+          echo 'Инициализация не требуется, БД уже создана';
+          exit 0;
+        else
+          echo 'Создание таблиц Redash...';
+          python manage.py database create_tables;
+          echo 'Инициализация завершена';
+        fi
+      "
+    restart: "no"
+
   redash_server:
     image: redash/redash:latest
     container_name: fitness_redash_server
@@ -91,6 +99,8 @@ services:
         condition: service_started
       mysql:
         condition: service_healthy
+      redash_init:
+        condition: service_completed_successfully
     ports:
       - "5000:5000"
     environment:
@@ -109,7 +119,8 @@ services:
     image: redash/redash:latest
     container_name: fitness_redash_scheduler
     depends_on:
-      - redash_server
+      redash_server:
+        condition: service_started
     environment:
       REDASH_WEB_WORKERS: 1
       REDASH_SECRET_KEY: "redash-secret-key-change-in-production"
@@ -120,12 +131,14 @@ services:
     networks:
       - analytics_net
     command: scheduler
-  #
+    restart: unless-stopped
+
   redash_worker:
     image: redash/redash:latest
     container_name: fitness_redash_worker
     depends_on:
-      - redash_server
+      redash_server:
+        condition: service_started
     environment:
       REDASH_SECRET_KEY: "redash-secret-key-change-in-production"
       REDASH_DATABASE_URL: "postgresql://redash:redash@postgres/redash"
@@ -135,6 +148,25 @@ services:
     networks:
       - analytics_net
     command: worker
+    restart: unless-stopped
+
+  generator:
+    build:
+      context: ./generator
+      dockerfile: Dockerfile
+    container_name: fitness_generator
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: fitness_tracker
+      DB_USER: fitness_user
+      DB_PASSWORD: fitness_pass
+    networks:
+      - analytics_net
+    restart: unless-stopped
 
 volumes:
   mysql_data:
