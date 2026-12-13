@@ -1,170 +1,171 @@
-# 🏃‍♂️ Мини-система сбора и анализа данных: фитнес-трекер
+# Fitness Tracker Data Collection and Analysis Pipeline
 
-## **End-to-end система** для генерации, хранения и визуализации данных фитнес-трекера.
+**An end-to-end system** for generating, storing, and visualizing fitness tracker activity data.
 
-## 📋 Описание проекта
+## 📋 Project Overview
 
-Система имитирует работу фитнес-трекера, который собирает данные о физической активности пользователей. Данные генерируются автоматически, сохраняются в MySQL и визуализируются через Redash.
+The system simulates a fitness tracker collecting physical activity metrics from users. Data is generated automatically, persisted in MySQL, and visualized in interactive Redash dashboards.
 
-### Основные возможности
+### Key Features
 
-- 🔄 **Автоматическая генерация данных** — Python-скрипт создаёт реалистичные записи о тренировках каждую секунду
-- 💾 **Хранение в MySQL** — все данные сохраняются в реляционной базе с оптимизированной структурой
-- 📊 **Визуализация в Redash** — интерактивные дашборды с графиками и таблицами
-- 🐳 **Docker Compose** — вся система запускается одной командой
-- 👥 **Многопользовательская система** — данные генерируются для 8 тестовых пользователей
-
----
-
-### Типы активности
-
-Система поддерживает 7 типов физической активности, каждый с уникальными характеристиками:
-
-- 🏃 **Бег** — высокая интенсивность, пульс 130-180, 10-15 ккал/мин
-- 🚶 **Ходьба** — низкая интенсивность, пульс 90-120, 4-7 ккал/мин
-- 🚴 **Велосипед** — средняя интенсивность, скорость 15-30 км/ч
-- 🏊 **Плавание** — средняя интенсивность, пульс 120-160
-- 🧘 **Йога** — низкая интенсивность, пульс 70-100
-- 💪 **Тренажерный зал** — средняя интенсивность, 6-10 ккал/мин
-- 🥾 **Пеший туризм** — средняя интенсивность, скорость 3-5 км/ч
+- 🔄 **Automated Data Generation** — Python script generates realistic workout records every second
+- 💾 **MySQL Storage** — all data is stored in a relational database with indexed tables
+- 📊 **Redash Visualization** — interactive dashboards with charts, counters, and tables
+- 🐳 **Docker Compose** — the entire stack launches with a single command
+- 👥 **Multi-User Simulation** — generates activity records for 8 test users
 
 ---
 
-## 🏗️ Архитектура системы
+### Supported Activity Types
+
+The system supports 7 physical activity profiles, each with realistic physiological parameters:
+
+- 🏃 **Running (`Бег`)** — high intensity, heart rate 130–180 bpm, 10–15 kcal/min
+- 🚶 **Walking (`Ходьба`)** — low intensity, heart rate 90–120 bpm, 4–7 kcal/min
+- 🚴 **Cycling (`Велосипед`)** — medium intensity, speed 15–30 km/h
+- 🏊 **Swimming (`Плавание`)** — medium intensity, heart rate 120–160 bpm
+- 🧘 **Yoga (`Йога`)** — low intensity, heart rate 70–100 bpm
+- 💪 **Gym (`Тренажерный зал`)** — medium intensity, 6–10 kcal/min
+- 🥾 **Hiking (`Пеший туризм`)** — medium intensity, speed 3–5 km/h
+
+---
+
+## 🏗️ System Architecture
 
 ```
 ┌─────────────────┐
-│  Generator      │ ──▶ Генерирует данные
+│  Generator      │ ──▶ Generates activity records
 │  (Python)       │
 └────────┬────────┘
          │
          ▼
 ┌─────────────────┐
-│      MySQL      │ ──▶ Хранит данные активности
+│      MySQL      │ ──▶ Stores fitness activity data
 │                 │
 └────────┬────────┘
          │
          ▼
 ┌─────────────────┐
-│      Redash     │ ──▶ Визуализирует данные
+│      Redash     │ ──▶ Visualizes metrics & dashboards
 │                 │
 └─────────────────┘
 ```
 
-## 📁 Структура проекта
+## 📁 Project Structure
 
 ```
-Mini-data-collection-and-analysis-system-Fitness-Tracker/
-├── docker-compose.yml          # Конфигурация всех сервисов
-├── .gitignore                  # Исключения для Git
-├── setup-redash.sh             # Скрипт первичной настройки Redash
-├── README.md                   # Документация
-├── queries-screenshot-1.png    # Скриншот запросов в Redash
-├── queries-screenshot-2.png    # Скриншот дашборда в Redash
+fitness-tracker-analytics-pipeline/
+├── docker-compose.yml               # Service orchestration
+├── .gitignore                       # Git ignore rules
+├── setup-redash.sh                  # Initial Redash DB setup script
+├── README.md                        # Documentation
+├── queries-sreenshot-1.png          # Redash dashboard screenshot (part 1)
+├── queries-sreenshot-2.png          # Redash dashboard screenshot (part 2)
+├── video-demonstration-of-working.mp4 # Working demo video
 │
-├── generator/                  # Генератор данных
+├── generator/                       # Data generator service
 │   ├── Dockerfile
 │   ├── requirements.txt
-│   ├── generator.py            # Основной скрипт генерации
-│   └── init_db.py              # Инициализация БД
+│   ├── generator.py                 # Main data generation loop
+│   └── init_db.py                   # DB initialization helper
 │
-├── mysql/                      # Инициализация MySQL
-│   └── init.sql                # Схема БД и тестовые данные
+├── mysql/                           # MySQL initialization
+│   └── init.sql                     # Schema and seed users
 │
-└── redash/                     # Запросы для Redash
-    └── queries.md              # SQL-запросы для визуализаций
+└── redash/                          # Redash queries
+    └── queries.md                   # SQL queries for visualizations
 ```
 
 ---
 
-### Компоненты
+### Components
 
-1. **Generator** — Python-скрипт для генерации данных
-2. **MySQL** — база данных для хранения активностей
-3. **PostgreSQL** — служебная БД для Redash
-4. **Redis** — кэш и очередь задач для Redash
-5. **Redash** — платформа для визуализации (server + scheduler + worker)
+1. **Generator** — Python script generating workout events
+2. **MySQL** — primary relational storage for activity logs
+3. **PostgreSQL** — metadata database for Redash
+4. **Redis** — cache and task queue for Redash
+5. **Redash** — BI & visualization platform (`server` + `scheduler` + `worker`)
 
-## 📊 Структура данных
+## 📊 Data Schema
 
-### Таблица `fitness_activity`
+### `fitness_activity` Table
 
-| Поле                  | Тип          | Описание                   |
-| --------------------- | ------------ | -------------------------- |
-| `id`                  | BIGINT       | Уникальный идентификатор   |
-| `user_id`             | INT          | ID пользователя            |
-| `timestamp`           | DATETIME     | Время записи               |
-| `steps`               | INT          | Количество шагов           |
-| `heart_rate`          | INT          | Пульс (уд/мин)             |
-| `calories_burned`     | DECIMAL(6,2) | Сожжённые калории          |
-| `distance_km`         | DECIMAL(5,2) | Пройденное расстояние (км) |
-| `activity_type`       | VARCHAR(50)  | Тип активности             |
-| `duration_minutes`    | INT          | Длительность (мин)         |
-| `avg_speed_kmh`       | DECIMAL(4,2) | Средняя скорость (км/ч)    |
-| `active_zone_minutes` | INT          | Минуты в активной зоне     |
+| Field                 | Type         | Description                 |
+| --------------------- | ------------ | --------------------------- |
+| `id`                  | BIGINT       | Unique record identifier    |
+| `user_id`             | INT          | User ID                     |
+| `timestamp`           | DATETIME     | Event timestamp             |
+| `steps`               | INT          | Step count                  |
+| `heart_rate`          | INT          | Heart rate (bpm)            |
+| `calories_burned`     | DECIMAL(6,2) | Burned calories             |
+| `distance_km`         | DECIMAL(5,2) | Distance covered (km)       |
+| `activity_type`       | VARCHAR(50)  | Activity type               |
+| `duration_minutes`    | INT          | Workout duration (minutes)  |
+| `avg_speed_kmh`       | DECIMAL(4,2) | Average speed (km/h)        |
+| `active_zone_minutes` | INT          | Minutes in active HR zone   |
 
 ---
 
-### Таблица `users`
+### `users` Table
 
-Содержит 8 тестовых пользователей с данными:
+Contains 8 test users with profile attributes:
 
-- Имя пользователя
-- Возраст, пол
-- Вес, рост
+- Username
+- Age, gender
+- Weight, height
 
-## 🚀 Быстрый старт
+## 🚀 Quick Start
 
-### Требования
+### Prerequisites
 
 - Docker >= 20.10
 - Docker Compose >= 2.0
 - Git
 
-### Установка и запуск
+### Installation & Launch
 
 ```bash
-# 1. Клонировать репозиторий
-git clone https://github.com/lilachtune/Mini-data-collection-and-analysis-system-Fitness-Tracker
-cd Mini-data-collection-and-analysis-system-Fitness-Tracker
+# 1. Clone the repository
+git clone https://github.com/lilachtune/fitness-tracker-analytics-pipeline
+cd fitness-tracker-analytics-pipeline
 
-# 2. Запустить систему
+# 2. Start all services
 docker-compose up -d
 
-# 3. Дождаться запуска всех сервисов (~20 сек)
+# 3. Wait for services to initialize (~20 sec)
 docker-compose logs -f generator
 ```
 
-### Проверка работы
+### Verification
 
 ```bash
-# Просмотр логов генератора
+# View generator logs
 docker-compose logs -f generator
 
-# Проверка данных в MySQL
+# Check total rows in MySQL
 docker exec -it fitness_mysql mysql -u fitness_user -pfitness_pass fitness_tracker \
   -e "SELECT COUNT(*) as total_records FROM fitness_activity;"
 
-# Просмотр последних записей
+# View latest records
 docker exec -it fitness_mysql mysql -u fitness_user -pfitness_pass fitness_tracker \
   -e "SELECT * FROM fitness_activity ORDER BY timestamp DESC LIMIT 5;"
 ```
 
-## 📈 Работа с Redash
+## 📈 Working with Redash
 
-### Первый вход
+### Initial Sign-In
 
-1. Откройте браузер: **http://localhost:5000**
-2. Войдите с учётными данными:
+1. Open your browser at **http://localhost:5000**
+2. Sign in (or create the initial admin account on first launch):
    - **Email:** `admin@gmail.com`
    - **Password:** `admin123`
 
-### Настройка подключения к MySQL
+### Configuring the MySQL Data Source
 
-1. Перейдите в **Settings** → **Data Sources**
-2. Нажмите **New Data Source**
-3. Выберите **MySQL**
-4. Заполните параметры:
+1. Go to **Settings** → **Data Sources**
+2. Click **New Data Source**
+3. Select **MySQL**
+4. Fill in the connection parameters:
    ```
    Name: Fitness Tracker MySQL
    Host: mysql
@@ -173,132 +174,109 @@ docker exec -it fitness_mysql mysql -u fitness_user -pfitness_pass fitness_track
    Password: fitness_pass
    Database: fitness_tracker
    ```
-5. Нажмите **Save** и **Test Connection**
+5. Click **Save** and **Test Connection**
 
-### Создание визуализаций
+### Creating Visualizations
 
-В файле `redash/queries.md` находятся готовые SQL-запросы для создания визуализаций:
+Ready-to-use SQL queries are available in `redash/queries.md`:
 
-1. **Общая статистика активности** — таблица с агрегированными данными
-2. **Распределение типов активности** — круговая диаграмма
-3. **Калории по времени** — площадной график
-4. **Топ пользователей** — столбчатая диаграмма
-5. **Счётчики** — всего сессий, калорий, км, средний пульс, шаги
+1. **Overall Activity Summary** — aggregated metrics table
+2. **Activity Type Distribution** — pie chart
+3. **Calories Over Time** — area chart
+4. **Top Users** — bar chart
+5. **KPI Counters** — total sessions, calories, distance (km), average heart rate, and steps
 
-## 📸 Скриншоты
+## 📸 Screenshots
 
-### Дашборд в Redash - часть 1
+### Redash Dashboard — Part 1
 
-![Redash Dashboard1](queries-sreenshot-1.png)
-_Интерактивный дашборд с визуализациями активности пользователей_
+![Redash Dashboard 1](queries-sreenshot-1.png)
+_Interactive dashboard visualizing user activity metrics_
 
-### Дашборд в Redash - часть 2
+### Redash Dashboard — Part 2
 
-![Redash Dashboard2](queries-sreenshot-2.png)
-_Интерактивный дашборд с визуализациями активности пользователей_
+![Redash Dashboard 2](queries-sreenshot-2.png)
+_Interactive dashboard visualizing user activity metrics_
 
-## 🔧 Управление системой
+## 🔧 System Management
 
-### Остановка системы
+### Stop Services
 
 ```bash
 docker-compose down
 ```
 
-### Полная очистка данных
+### Full Data Reset
 
 ```bash
-# Удаление контейнеров и volumes
+# Remove containers and volumes
 docker-compose down -v
 
-# Повторный запуск
+# Restart from scratch
 docker-compose up -d
 ```
 
-### Просмотр логов
+### View Logs
 
 ```bash
-# Все сервисы
+# All services
 docker-compose logs -f
 
-# Конкретный сервис
+# Specific service
 docker-compose logs -f generator
 docker-compose logs -f mysql
 docker-compose logs -f redash_server
 ```
 
-### Масштабирование генерации
+### Adjusting Generation Rate
 
-Отредактируйте `generator/generator.py`, изменив интервал генерации:
+Edit `generator/generator.py` to change the sleep interval:
 
 ```python
-# Вместо time.sleep(1) используйте:
-time.sleep(0.5)  # Генерация 2 записи/сек
-time.sleep(2)    # Генерация 1 запись/2 сек
+# Instead of time.sleep(1), use:
+time.sleep(0.5)  # 2 records/sec
+time.sleep(2)    # 1 record every 2 sec
 ```
 
-## 🎯 Особенности реализации
+## 🎯 Implementation Highlights
 
-### Реалистичность данных
+### Realistic Data Generation
 
-Генератор создаёт **осмысленные данные**, а не случайные числа:
+The generator produces **domain-coherent records** rather than uniform random numbers:
 
-- Каждый тип активности имеет свой профиль характеристик
-- Скорость, пульс и калории зависят от типа активности
-- Шаги не генерируются для велосипеда и плавания
-- Длительность тренировок варьируется от 5 до 120 минут
-- Популярные активности (ходьба, бег) встречаются чаще
+- Each activity type has its own physiological profile
+- Speed, heart rate, and calorie burn depend on the selected activity
+- Steps are set to zero for cycling and swimming
+- Workout durations range from 5 to 120 minutes
+- Common activities (walking, running) appear with higher probability
 
-### Оптимизация производительности
+### Performance & Reliability
 
-- **Индексы** на полях `timestamp`, `user_id`, `activity_type`
-- **Connection pooling** в генераторе
-- **Healthchecks** для корректного запуска зависимых сервисов
-- **Volumes** для персистентности данных
-
-### Масштабируемость
-
-- Легко добавить новых пользователей через `init.sql`
-- Можно запустить несколько генераторов параллельно
-- Redash настроен с несколькими воркерами
-
-## 📝 Исполненные требования
-
-- ✅ Генератор создаёт осмысленные данные
-- ✅ Docker Compose запускает всю систему
-- ✅ Git-репозиторий с осмысленными коммитами
-- ✅ README.md с инструкцией и скриншотами
-- ✅ Генератор работает автоматически
-- ✅ Дашборд с 3+ визуализациями
-- ✅ Использование volumes для персистентности
+- **Database indexes** on `timestamp`, `user_id`, and `activity_type`
+- **Healthchecks** ensuring ordered startup across MySQL, PostgreSQL, Redis, and Redash
+- **Persistent Docker volumes** for database storage
+- **Multi-worker Redash setup** with dedicated scheduler and Celery workers
 
 ## 🆘 Troubleshooting
 
-### Redash не запускается
+### Redash fails to start
 
 ```bash
-# Пересоздать БД Redash
 docker-compose down
 docker volume rm mini-data-collection-and-analysis-system-fitness-tracker_postgres_data
 bash setup-redash.sh
 ```
 
-### MySQL недоступен
+### MySQL is unavailable
 
 ```bash
-# Проверить статус
 docker-compose ps
-
-# Перезапустить MySQL
 docker-compose restart mysql
 ```
 
-### Нет данных в БД
+### No data in the database
 
 ```bash
-# Проверить логи генератора
 docker-compose logs generator
-
-# Убедиться что генератор запущен
 docker-compose ps generator
 ```
